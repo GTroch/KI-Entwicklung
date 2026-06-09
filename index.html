@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geschichte der Künstlichen Intelligenz – Interaktives Lernmodul</title>
+  <style>
+    :root {
+      --primary: #1F4E79;
+      --accent: #2E86AB;
+      --green: #2E7D32;
+      --light-bg: #F0F6FC;
+      --card-bg: #FFFFFF;
+      --border: #D0E4F5;
+      --text: #1A1A2E;
+      --muted: #555;
+      --correct: #E8F5E9;
+      --correct-border: #4CAF50;
+      --wrong: #FFEBEE;
+      --wrong-border: #EF5350;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(31,78,121,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #E8F2FC;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1F4E79 0%, #2E86AB 100%);
+      color: white;
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; margin-bottom: .4rem; }
+    header p  { font-size: 1rem; opacity: .85; }
+    header a  { color: #AED6F1; font-size: .85rem; }
+
+    /* ── NAV TABS ────────────────────────────────────────── */
+    nav.tabs {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      padding: 1.2rem 1rem;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav.tabs button {
+      padding: .55rem 1.4rem;
+      border: 2px solid var(--primary);
+      border-radius: 30px;
+      background: white;
+      color: var(--primary);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    nav.tabs button.active,
+    nav.tabs button:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* ── MAIN CONTENT ────────────────────────────────────── */
+    main { max-width: 860px; margin: 2rem auto; padding: 0 1rem 3rem; }
+
+    /* ── SECTION: LERNINHALT ────────────────────────────── */
+    #section-lernen, #section-quiz { display: none; }
+    #section-lernen.active, #section-quiz.active { display: block; }
+
+    .topic-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      border-left: 5px solid var(--accent);
+    }
+    .topic-header {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: 1rem 1.2rem;
+      cursor: pointer;
+      background: var(--light-bg);
+      user-select: none;
+    }
+    .topic-header:hover { background: #DFF0FA; }
+    .topic-icon { font-size: 1.5rem; }
+    .topic-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); flex: 1; }
+    .topic-year {
+      font-size: .82rem;
+      background: var(--primary);
+      color: white;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .chevron { font-size: 1rem; color: var(--muted); transition: transform .25s; }
+    .topic-card.open .chevron { transform: rotate(90deg); }
+    .topic-body {
+      display: none;
+      padding: 1.1rem 1.4rem 1.3rem;
+      line-height: 1.75;
+      font-size: .97rem;
+      color: #222;
+    }
+    .topic-card.open .topic-body { display: block; }
+    .topic-body strong { color: var(--primary); }
+    .topic-body .highlight {
+      background: #EBF5FB;
+      border-left: 3px solid var(--accent);
+      padding: .4rem .8rem;
+      margin: .7rem 0;
+      border-radius: 4px;
+      font-style: italic;
+    }
+    .expand-all-btn {
+      margin-bottom: 1.2rem;
+      padding: .45rem 1.1rem;
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      background: white;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: .9rem;
+    }
+    .expand-all-btn:hover { background: var(--accent); color: white; }
+
+    /* ── PROGRESS BAR ────────────────────────────────────── */
+    .quiz-header {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .quiz-header h2 { color: var(--primary); font-size: 1.25rem; margin-bottom: .6rem; }
+    .progress-bar-wrap {
+      background: #D0E4F5;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 10px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+    .progress-label { font-size: .85rem; color: var(--muted); margin-top: .4rem; }
+
+    /* ── QUIZ CARDS ──────────────────────────────────────── */
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      padding: 1.3rem 1.5rem;
+      border-left: 5px solid var(--border);
+      transition: border-color .3s;
+    }
+    .quiz-card.answered-correct { border-left-color: var(--correct-border); }
+    .quiz-card.answered-wrong   { border-left-color: #EF5350; }
+    .quiz-nr {
+      font-size: .8rem;
+      font-weight: 700;
+      color: white;
+      background: var(--primary);
+      padding: .15rem .55rem;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: .6rem;
+    }
+    .quiz-question { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; line-height: 1.55; }
+
+    .answer-input {
+      width: 100%;
+      min-height: 80px;
+      border: 2px solid #BDDDF0;
+      border-radius: 8px;
+      padding: .7rem .9rem;
+      font-size: .95rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border .2s;
+    }
+    .answer-input:focus { outline: none; border-color: var(--accent); }
+    .answer-input:disabled { background: #F5F5F5; }
+
+    .btn-check {
+      margin-top: .8rem;
+      padding: .5rem 1.3rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-check:hover { background: var(--accent); }
+    .btn-check:disabled { background: #B0BEC5; cursor: default; }
+
+    .feedback {
+      display: none;
+      margin-top: .9rem;
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      font-size: .93rem;
+      line-height: 1.6;
+    }
+    .feedback.correct {
+      display: block;
+      background: var(--correct);
+      border: 1.5px solid var(--correct-border);
+      color: #1B5E20;
+    }
+    .feedback.wrong {
+      display: block;
+      background: var(--wrong);
+      border: 1.5px solid var(--wrong-border);
+      color: #B71C1C;
+    }
+    .feedback .model-answer {
+      margin-top: .5rem;
+      padding: .5rem .7rem;
+      background: rgba(255,255,255,.6);
+      border-radius: 6px;
+      font-style: italic;
+      color: #333;
+    }
+    .feedback .model-answer strong { color: var(--green); }
+
+    /* ── RESULT PANEL ────────────────────────────────────── */
+    #result-panel {
+      display: none;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      text-align: center;
+      margin-top: 2rem;
+    }
+    #result-panel h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: .5rem; }
+    #result-panel .score { font-size: 3rem; font-weight: 800; color: var(--accent); margin: .5rem 0; }
+    #result-panel p { color: var(--muted); margin-bottom: 1.2rem; }
+    .btn-restart {
+      padding: .6rem 1.6rem;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-restart:hover { background: #1B5E20; }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.4rem; }
+      nav.tabs button { font-size: .82rem; padding: .45rem .9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>&#129504; Geschichte der Künstlichen Intelligenz</h1>
+  <p>Interaktives Lernmodul &ndash; Informatik 11. Klasse</p>
+  <a href="https://www.youtube.com/watch?v=tR1AjtZ8_G4" target="_blank">&#9654; YouTube-Video: Die Geschichte der Künstlichen Intelligenz</a>
+</header>
+
+<nav class="tabs">
+  <button class="active" id="tab-lernen">&#128214; Lerninhalte</button>
+  <button id="tab-quiz">&#10067; Quiz (20 Fragen)</button>
+</nav>
+
+<main>
+
+  <!-- ════════════════════════════════════════════════════
+       SECTION 1: LERNINHALTE
+  ════════════════════════════════════════════════════ -->
+  <section id="section-lernen" class="active">
+
+    <button class="expand-all-btn" id="btn-expand-all">&#9654; Alle aufklappen / zuklappen</button>
+
+    <!-- Karte 1 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#128161;</span>
+        <span class="topic-title">Alan Turing &ndash; die theoretischen Grundlagen</span>
+        <span class="topic-year">1936&ndash;1950</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>Alan Turing legte den Grundstein der KI, noch bevor brauchbare Computer existierten. Seine <strong>universelle Turing-Maschine</strong> (1936) zeigte als Gedankenexperiment: Jede berechenbare Aufgabe lässt sich auf ein formales Verfahren zurückführen.</p>
+        <p>Während des Zweiten Weltkriegs bewies Turings Arbeit an Entzifferungsmaschinen, dass mechanische Systeme komplexe Logik schneller erledigen als Menschen.</p>
+        <div class="highlight">1950 &ndash; Aufsatz <em>„Computing Machinery and Intelligence"</em>: Turing schlug den <strong>Turing-Test</strong> vor. Kann ein Mensch in einer Textunterhaltung nicht unterscheiden, ob er mit einem Menschen oder einer Maschine spricht, muss der Maschine Intelligenz zugeschrieben werden.</div>
+        <p>Fast gleichzeitig entwickelten <strong>Warren McCulloch und Walter Pitts</strong> (1943) ein mathematisches Modell künstlicher Neuronen &ndash; der erste Schritt zum Konnektionismus.</p>
+      </div>
+    </div>
+
+    <!-- Karte 2 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#127979;</span>
+        <span class="topic-title">Dartmouth-Konferenz &ndash; die Geburtsstunde der KI</span>
+        <span class="topic-year">1956</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>Im Sommer 1956 versammelten sich führende Forscher am <strong>Dartmouth College</strong> (New Hampshire). Organisator <strong>John McCarthy</strong> prägte bewusst den Begriff <em>„Artificial Intelligence"</em>, um sich von der Kybernetik Norbert Wieners abzugrenzen und ein eigenständiges Fachgebiet zu schaffen.</p>
+        <p>Teilnehmer: Marvin Minsky, Claude Shannon, Nathaniel Rochester u.&nbsp;a. Ziel: Verstehen, wie Maschinen Sprache verwenden, Abstraktionen bilden und sich selbst verbessern können.</p>
+        <div class="highlight"><strong>Arthur Samuel</strong> präsentierte ein selbstlernendes Damesprogramm und prägte nebenbei den Begriff <strong>Machine Learning</strong>.</div>
+      </div>
+    </div>
+
+    <!-- Karte 3 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#9878;</span>
+        <span class="topic-title">Symbolismus vs. Konnektionismus</span>
+        <span class="topic-year">1950er&ndash;1980er</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>Die KI-Forschung spaltete sich früh in zwei Lager:</p>
+        <p><strong>Symbolische KI:</strong> Intelligenz = Logik. Regeln und Fakten werden explizit programmiert (z.&nbsp;B. <em>Logic Theorist</em>, <em>General Problem Solver</em> von Newell &amp; Simon). Funktionierte in strukturierten Umgebungen, versagte in der realen Welt.</p>
+        <p><strong>Konnektionismus:</strong> Netzwerke aus Knoten nach dem Vorbild des Gehirns sollen Muster aus Daten lernen. Frank Rosenblatt stellte 1957 das <strong>Perzeptron</strong> vor.</p>
+        <div class="highlight">1969: Minsky &amp; Papert zeigten mathematisch in <em>„Perceptrons"</em>, dass einfache Perzeptrons grundlegende Funktionen wie XOR nicht lösen können. Folge: über ein Jahrzehnt Förderstopp für konnektionistische Forschung.</div>
+      </div>
+    </div>
+
+    <!-- Karte 4 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#10052;</span>
+        <span class="topic-title">Die KI-Winter</span>
+        <span class="topic-year">1974&ndash;1993</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>KI-Winter sind Phasen sinkender Erwartungen und drastisch reduzierter Förderung nach übertriebenen Versprechen.</p>
+        <p><strong>1. KI-Winter (1974&ndash;1980):</strong> Programme funktionierten nur in trivialen Bereichen; Rechenleistung reichte nicht aus. In Großbritannien führte der <em>Lighthill-Report</em> zu einem fast vollständigen Förderstopp.</p>
+        <p><strong>Expertensysteme (1980er):</strong> Regelbasiertes Wissen von Experten in Software. Bekanntes Beispiel: <strong>MYCIN</strong> (Stanford) für medizinische Diagnose. Problem: Der <em>Cliff-and-Plateau-Effekt</em> &ndash; Systeme versagen bei jeder Abweichung von den programmierten Regeln.</p>
+        <div class="highlight"><strong>2. KI-Winter (1987&ndash;1993):</strong> Großprojekte wie <em>Cyc</em> (Alltagswissen manuell kodieren) blieben weit hinter den Erwartungen. Die Förderung versiegte erneut.</div>
+      </div>
+    </div>
+
+    <!-- Karte 5 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#128202;</span>
+        <span class="topic-title">Backpropagation und die stille Wende</span>
+        <span class="topic-year">1986&ndash;1997</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>1986 machten <strong>Rumelhart, Hinton und Williams</strong> den <strong>Backpropagation-Algorithmus</strong> bekannt: Fehler werden von der Ausgabe zurück durch alle Schichten geleitet, um Gewichte anzupassen. Erstmals konnten mehrschichtige neuronale Netze trainiert werden.</p>
+        <p>1989 nutzte <strong>Yann LeCun</strong> Backpropagation mit Convolutional Neural Networks, um handgeschriebene Postleitzahlen zu erkennen &ndash; ein früher Deep-Learning-Erfolg.</p>
+        <div class="highlight">1997: IBMs <strong>Deep Blue</strong> besiegte Schachweltmeister <strong>Garry Kasparow</strong>. Ein Medienereignis &ndash; aber kein echter KI-Durchbruch: Das System rechnete 200 Mio. Positionen/Sekunde durch, ohne zu <em>lernen</em>.</div>
+      </div>
+    </div>
+
+    <!-- Karte 6 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#128293;</span>
+        <span class="topic-title">AlexNet &ndash; der Deep-Learning-Durchbruch</span>
+        <span class="topic-year">2012</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>Am 30. September 2012 gewann <strong>AlexNet</strong> die ImageNet-Challenge mit fast 10 Prozentpunkten Vorsprung. Drei Faktoren trafen zusammen:</p>
+        <p>&#128190; <strong>Daten:</strong> ImageNet &ndash; über 12 Mio. Bilder, aufgebaut ab 2007 von <strong>Fei-Fei Li</strong> mit 49.000 Hilfskräften aus 167 Ländern.</p>
+        <p>&#128187; <strong>Hardware:</strong> GPUs ermöglichen massenhafte Parallelverarbeitung von Matrixmultiplikationen. AlexNet trainierte auf zwei handelsüblichen NVIDIA-Grafikkarten.</p>
+        <div class="highlight">&#129516; <strong>Algorithmen:</strong> ReLU-Aktivierungsfunktion (6× schnelleres Training als Sigmoid) + Dropout-Regularisierung für robustere Modelle.</div>
+      </div>
+    </div>
+
+    <!-- Karte 7 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#127912;</span>
+        <span class="topic-title">GANs &ndash; von der Erkennung zur Erzeugung</span>
+        <span class="topic-year">2014</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>2014 erfand <strong>Ian Goodfellow</strong> die <strong>Generative Adversarial Networks (GANs)</strong>. Spieltheoretischer Ansatz: Zwei neuronale Netze konkurrieren &ndash; ein <em>Generator</em> erzeugt Bilder, ein <em>Diskriminator</em> versucht, Fälschungen von Originalen zu unterscheiden. Durch diesen Wettbewerb werden beide immer besser.</p>
+        <div class="highlight">Später folgten <strong>Diffusionsmodelle</strong> (Midjourney, Stable Diffusion): Das Netz lernt, Rauschen schrittweise aus einem Bild zu entfernen. Stabiler und vielfältiger als GANs, aber rechenintensiver.</div>
+      </div>
+    </div>
+
+    <!-- Karte 8 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#129504;</span>
+        <span class="topic-title">Die Transformer-Architektur</span>
+        <span class="topic-year">2017</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>Sprache war schwierig: Rekurrente Netze verarbeiteten Text Wort für Wort &ndash; bei langen Sätzen ging früher Kontext verloren.</p>
+        <p>Juni 2017: Googles Paper <strong>„Attention Is All You Need"</strong> führte den <strong>Self-Attention-Mechanismus</strong> ein. Jedes Wort wird gleichzeitig verarbeitet und berechnet seine Beziehung zu jedem anderen Wort im gesamten Kontext.</p>
+        <div class="highlight">Beispiel: „Die Bank war schattig, weil <em>sie</em> unter einem Baum stand." Der Transformer erkennt sofort: <em>sie</em> = Bank (Möbelstück), nicht Geldinstitut.</div>
+        <p>Transformer lassen sich auf GPUs massiv parallelisieren &ndash; Training wurde drastisch schneller, und Modelle skalieren: Mehr Parameter + mehr Daten = bessere Ergebnisse.</p>
+      </div>
+    </div>
+
+    <!-- Karte 9 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#128200;</span>
+        <span class="topic-title">Skalierungsgesetze und emergente Fähigkeiten</span>
+        <span class="topic-year">2020&ndash;2022</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>OpenAI zeigte 2020: Die Leistung von Sprachmodellen folgt einem <strong>Potenzgesetz</strong> &ndash; mehr Parameter, Daten und Rechenleistung ergeben bessere Ergebnisse (Scaling Laws).</p>
+        <p>DeepMinds <strong>Chinchilla-Studie</strong> (2022) korrigierte: Nicht die schiere Modellgröße entscheidet, sondern das <em>Verhältnis</em> von Parametern zu Trainingsdaten. GPT-3 war „untertrainiert“.</p>
+        <div class="highlight"><strong>Emergente Fähigkeiten:</strong> Ab einer bestimmten Modellgröße tauchen plötzlich Fähigkeiten auf, für die das Modell nicht explizit trainiert wurde (logisches Schließen, Programmieren). Einige Forscher sehen darin allerdings auch Messartefakte.</div>
+      </div>
+    </div>
+
+    <!-- Karte 10 -->
+    <div class="topic-card">
+      <div class="topic-header">
+        <span class="topic-icon">&#128172;</span>
+        <span class="topic-title">ChatGPT und die neue KI-Ära</span>
+        <span class="topic-year">2022&ndash;heute</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="topic-body">
+        <p>30. November 2022: OpenAI veröffentlicht <strong>ChatGPT</strong>. Kein Fachvortrag &ndash; einfach eine Website, auf der jeder kostenlos mit einer KI reden konnte.</p>
+        <p>Nach 5 Tagen: 1 Mio. Nutzer. Nach 2 Monaten: 100 Mio. Nutzer. Kein digitales Produkt wuchs je so schnell.</p>
+        <p>Technische Basis: <strong>GPT-3.5</strong>, verfeinert durch <strong>RLHF</strong> (Reinforcement Learning from Human Feedback). Die Technik existierte bereits &ndash; die Verpackung machte den Unterschied.</p>
+        <div class="highlight"><strong>Software 2.0</strong> (Begriff von Andrej Karpathy, 2017): Statt Code zeilenweise zu schreiben, „kompiliert" Training aus Daten + Architektur ein Modell. Intelligenz entsteht aus Daten, nicht aus Programmierstunden.</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ════════════════════════════════════════════════════
+       SECTION 2: QUIZ
+  ════════════════════════════════════════════════════ -->
+  <section id="section-quiz">
+
+    <div class="quiz-header">
+      <h2>&#10067; 20 Fragen zur Geschichte der KI</h2>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 von 20 beantwortet</div>
+    </div>
+
+    <div id="quiz-cards"></div>
+
+    <div id="result-panel">
+      <h2>&#127881; Quiz abgeschlossen!</h2>
+      <div class="score" id="score-display"></div>
+      <p id="score-comment"></p>
+      <button class="btn-restart" id="btn-restart">&#8635; Nochmals versuchen</button>
+    </div>
+
+  </section>
+</main>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────────────────
+var questions = [
+  {
+    nr: 1,
+    frage: "Welcher britische Mathematiker legte in den 1930er- und 1940er-Jahren die theoretischen Grundlagen für die Künstliche Intelligenz, und was war seine wichtigste theoretische Leistung?",
+    keywords: ["turing", "turing-maschine", "berechenbar", "1936"],
+    antwort: "Alan Turing. Mit seiner universellen Turing-Maschine (1936) zeigte er, dass jede berechenbare Aufgabe auf ein formales Verfahren zurückgeführt werden kann. Diese Idee bildet die theoretische Basis der modernen Informatik und KI."
+  },
+  {
+    nr: 2,
+    frage: "Was schlug Alan Turing in seinem 1950 erschienenen Aufsatz 'Computing Machinery and Intelligence' vor, und was sollte damit festgestellt werden?",
+    keywords: ["turing-test", "imitation", "maschine", "mensch", "unterscheiden"],
+    antwort: "Turing schlug den Turing-Test vor: Kann ein Mensch in einer textbasierten Unterhaltung nicht unterscheiden, ob er mit einem Menschen oder einer Maschine spricht, muss der Maschine Intelligenz zugeschrieben werden. Intelligenz wird pragmatisch, nicht philosophisch bestimmt."
+  },
+  {
+    nr: 3,
+    frage: "Welche zwei Wissenschaftler entwickelten 1943 ein mathematisches Modell künstlicher Neuronen, und was ist die Bedeutung dieser Arbeit?",
+    keywords: ["mcculloch", "pitts", "neuron", "konnektionismus", "1943"],
+    antwort: "Warren McCulloch und Walter Pitts. Ihr Modell zeigte erstmals, wie einfache Neuronennetze logische Operationen ausführen können – Grundstein des Konnektionismus und späterer neuronaler Netze."
+  },
+  {
+    nr: 4,
+    frage: "Wo und wann fand die Dartmouth-Konferenz statt, und welche Bedeutung hatte sie für die Geschichte der KI?",
+    keywords: ["dartmouth", "1956", "gründung", "academic", "fachgebiet", "konferenz"],
+    antwort: "Sommer 1956 am Dartmouth College in Hanover, New Hampshire, USA. Gründungsveranstaltung der KI als akademisches Fachgebiet; erstmals wurde offiziell der Begriff „Artificial Intelligence“ verwendet."
+  },
+  {
+    nr: 5,
+    frage: "Wer prägte den Begriff 'Artificial Intelligence', und warum wählte er diesen Begriff bewusst?",
+    keywords: ["mccarthy", "john mccarthy", "abgrenzen", "kybernetik", "wiener"],
+    antwort: "John McCarthy. Er wollte sich von der Kybernetik Norbert Wieners abgrenzen und ein eigenständiges Forschungsfeld etablieren."
+  },
+  {
+    nr: 6,
+    frage: "Welche zwei grundlegenden Denkschulen prägten die KI-Forschung von Anfang an, und wie unterscheiden sie sich?",
+    keywords: ["symbolisch", "konnektionismus", "regeln", "lernen", "netz", "logik"],
+    antwort: "1) Symbolische KI: Intelligenz = Logik, Wissen wird als Regeln codiert. 2) Konnektionismus: Netzwerke lernen Muster aus Daten, ohne explizite Regeln."
+  },
+  {
+    nr: 7,
+    frage: "Was ist das Perzeptron, wer stellte es vor, wann – und warum wurde es 1969 scharf kritisiert?",
+    keywords: ["perzeptron", "rosenblatt", "1957", "minsky", "papert", "xor"],
+    antwort: "Das Perzeptron (Rosenblatt, 1957) ist ein frühes neuronales Netz für Bilderkennung. Minsky & Papert wiesen 1969 nach, dass es grundlegende Probleme wie XOR nicht lösen kann – Förderstopp für konnektionistische Forschung."
+  },
+  {
+    nr: 8,
+    frage: "Was versteht man unter einem 'KI-Winter'? Wann fand der erste statt, und was waren die Hauptgründe?",
+    keywords: ["ki-winter", "winter", "förder", "lighthill", "1974", "erwartung"],
+    antwort: "Ein KI-Winter ist eine Phase drastisch sinkender Erwartungen und Förderung. Erster Winter ca. 1974–1980: unzureichende Rechenleistung, kombinatorische Explosion, Lighthill-Report in Großbritannien."
+  },
+  {
+    nr: 9,
+    frage: "Was sind Expertensysteme? Nennen Sie ein bekanntes Beispiel und erläutern Sie den Cliff-and-Plateau-Effekt.",
+    keywords: ["expertensystem", "mycin", "regeln", "cliff", "plateau", "diagnose", "kompetenz"],
+    antwort: "Expertensysteme speichern Fachwissen als Regeln. Bekanntes Beispiel: MYCIN (Stanford) für medizinische Diagnose. Der Cliff-and-Plateau-Effekt: gut in der engen Domäne, abruptes Versagen bei jeder Abweichung (System erkennt die Grenzen seiner Kompetenz nicht)."
+  },
+  {
+    nr: 10,
+    frage: "Welcher Algorithmus wurde 1986 von Rumelhart, Hinton und Williams bekanntgemacht, und welche Bedeutung hat er für das Training neuronaler Netze?",
+    keywords: ["backpropagation", "rumelhart", "hinton", "1986", "fehler", "mehrschichtig"],
+    antwort: "Der Backpropagation-Algorithmus. Er ermöglicht das Training mehrschichtiger neuronaler Netze, indem Fehler von der Ausgabe zurück durch alle Schichten geleitet und Gewichte angepasst werden."
+  },
+  {
+    nr: 11,
+    frage: "IBMs Deep Blue besiegte 1997 den Schachweltmeister. Wen besiegte es, und warum stellt dies nach heutigem Verständnis keinen echten KI-Durchbruch dar?",
+    keywords: ["deep blue", "kasparow", "kasparov", "schach", "rechenleistung", "200 million", "200 mio"],
+    antwort: "Deep Blue besiegte Garry Kasparow. Kein echter Durchbruch, weil es auf roher Rechenleistung basierte (200 Mio. Positionen/Sekunde), nicht auf Lernen oder allgemeiner Intelligenz."
+  },
+  {
+    nr: 12,
+    frage: "Was ist ImageNet, wer baute es auf, und welche Rolle spielte es für den Durchbruch des Deep Learning?",
+    keywords: ["imagenet", "fei-fei li", "bilder", "12 million", "12 mio", "trainings"],
+    antwort: "ImageNet: Datenbank mit über 12 Mio. Bildern (22.000 Kategorien), aufgebaut ab 2007 von Fei-Fei Li. Lieferte die riesigen Trainingsmengen, die tiefe neuronale Netze benötigen."
+  },
+  {
+    nr: 13,
+    frage: "Was geschah am 30. September 2012 bei der ImageNet-Challenge, und welche drei Faktoren ermöglichten diesen Durchbruch?",
+    keywords: ["alexnet", "2012", "daten", "gpu", "relu", "algorithmus", "hardware"],
+    antwort: "AlexNet gewann mit ~10 Prozentpunkten Vorsprung. Drei Faktoren: 1) Massendaten (ImageNet), 2) GPUs für Parallelverarbeitung, 3) verbesserte Algorithmen (ReLU, Dropout)."
+  },
+  {
+    nr: 14,
+    frage: "Was sind Generative Adversarial Networks (GANs)? Wer erfand sie, wann, und wie funktionieren sie grundsätzlich?",
+    keywords: ["gan", "goodfellow", "2014", "generator", "diskriminator", "wettbewerb"],
+    antwort: "GANs (Ian Goodfellow, 2014): Zwei Netze konkurrieren – Generator erzeugt Daten, Diskriminator unterscheidet Fälschungen von Originalen. Durch diesen Wettbewerb verbessern sich beide."
+  },
+  {
+    nr: 15,
+    frage: "Warum war Sprachverarbeitung mit rekurrenten Netzen problematisch, und welches Problem löste die Transformer-Architektur?",
+    keywords: ["rekurrent", "kontext", "verloren", "transformer", "attention", "gleichzeitig"],
+    antwort: "Rekurrente Netze verarbeiteten Text sequenziell; bei langen Texten ging früher Kontext verloren. Transformer verarbeiten alle Wörter gleichzeitig und berechnen per Self-Attention die Beziehung jedes Worts zu allen anderen."
+  },
+  {
+    nr: 16,
+    frage: "Unter welchem Titel erschien 2017 das Google-Paper zur Transformer-Architektur, und was ist die Kernaussage des Titels?",
+    keywords: ["attention is all you need", "attention", "2017", "vaswani", "rekurrent", "verzicht"],
+    antwort: "„Attention Is All You Need“ (Vaswani et al., 2017). Kernaussage: Für leistungsstarke Sprachverarbeitung genügt der Attention-Mechanismus allein – auf rekurrente Architekturen kann vollständig verzichtet werden."
+  },
+  {
+    nr: 17,
+    frage: "Was besagt das Skalierungsgesetz für Sprachmodelle, und was korrigierte die Chinchilla-Studie (2022)?",
+    keywords: ["skalierung", "scaling", "potenzgesetz", "chinchilla", "parameter", "daten", "verhältnis"],
+    antwort: "Das Skalierungsgesetz: Mehr Parameter, Daten und Rechenleistung = bessere Ergebnisse (Potenzgesetz). Chinchilla (2022) zeigte: Entscheidend ist das Verhältnis von Parametern zu Trainingsdaten – GPT-3 war „untertrainiert“."
+  },
+  {
+    nr: 18,
+    frage: "Was versteht man unter 'emergenten Fähigkeiten' bei großen Sprachmodellen, und welche kritische Gegenperspektive gibt es?",
+    keywords: ["emergent", "fähigkeit", "ungeplant", "benchmark", "messartefakt", "modellgröße"],
+    antwort: "Ab bestimmter Modellgröße tauchen untrainierte Fähigkeiten auf (logisches Schließen, Programmieren). Kritik: Teils Messartefakte durch Wahl der Benchmarks und deren Schwellenwerte (Google, Meta)."
+  },
+  {
+    nr: 19,
+    frage: "Wann wurde ChatGPT veröffentlicht, wie schnell wuchs es, und auf welcher technischen Basis beruhte es?",
+    keywords: ["chatgpt", "november 2022", "2022", "100 million", "100 mio", "rlhf", "gpt-3.5"],
+    antwort: "30. November 2022. Nach 5 Tagen 1 Mio. Nutzer, nach 2 Monaten 100 Mio. Basis: GPT-3.5, verfeinert durch RLHF (Reinforcement Learning from Human Feedback)."
+  },
+  {
+    nr: 20,
+    frage: "Was meint Andrej Karpathy mit dem Begriff 'Software 2.0', und wie unterscheidet es sich von der klassischen Programmierung?",
+    keywords: ["software 2.0", "karpathy", "training", "kompilier", "daten", "architektur", "gewicht"],
+    antwort: "In Software 1.0 schreibt der Mensch jede Zeile Code. In Software 2.0 entsteht Verhalten durch Training: Datensatz + Architektur ersetzen den Quellcode, Training entspricht dem Kompilieren."
+  }
+];
+
+// ─────────────────────────────────────────────────────────
+//  INIT – runs after DOM is fully loaded
+// ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ── TAB SWITCHING ──────────────────────────────────────
+  function showSection(name) {
+    document.getElementById('section-lernen').classList.remove('active');
+    document.getElementById('section-quiz').classList.remove('active');
+    document.getElementById('tab-lernen').classList.remove('active');
+    document.getElementById('tab-quiz').classList.remove('active');
+    document.getElementById('section-' + name).classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  document.getElementById('tab-lernen').addEventListener('click', function () {
+    showSection('lernen');
+  });
+  document.getElementById('tab-quiz').addEventListener('click', function () {
+    showSection('quiz');
+  });
+
+  // ── ACCORDION ──────────────────────────────────────────
+  // Attach click only to .topic-header so body text doesn't toggle the card
+  document.querySelectorAll('.topic-header').forEach(function (header) {
+    header.addEventListener('click', function () {
+      header.parentElement.classList.toggle('open');
+    });
+  });
+
+  var allOpen = false;
+  document.getElementById('btn-expand-all').addEventListener('click', function () {
+    allOpen = !allOpen;
+    document.querySelectorAll('.topic-card').forEach(function (c) {
+      c.classList.toggle('open', allOpen);
+    });
+  });
+
+  // ── QUIZ ───────────────────────────────────────────────
+  var answered = 0;
+  var correct  = 0;
+
+  function updateProgress() {
+    var pct = (answered / questions.length) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-label').textContent =
+      answered + ' von ' + questions.length + ' beantwortet (' + correct + ' richtig)';
+  }
+
+  function showResult() {
+    var panel = document.getElementById('result-panel');
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('score-display').textContent = correct + ' / ' + questions.length;
+    var pct = Math.round((correct / questions.length) * 100);
+    var comment = pct >= 90 ? 'Hervorragend! Du kennst die KI-Geschichte sehr gut.' :
+                  pct >= 70 ? 'Solide! Ein paar Details kannst du noch vertiefen.' :
+                  pct >= 50 ? 'Nicht schlecht! Schau dir die Lerninhalte nochmals an.' :
+                              'Wiederhole die Lerninhalte und versuche es erneut.';
+    document.getElementById('score-comment').textContent = comment;
+  }
+
+  function checkAnswer(i) {
+    var q        = questions[i];
+    var textarea = document.getElementById('input-' + i);
+    var userInput = textarea.value.trim().toLowerCase();
+    if (!userInput) return;
+
+    var btn  = document.getElementById('btncheck-' + i);
+    var fb   = document.getElementById('feedback-' + i);
+    var card = document.getElementById('card-' + i);
+
+    textarea.disabled = true;
+    btn.disabled      = true;
+
+    var hits = 0;
+    for (var k = 0; k < q.keywords.length; k++) {
+      if (userInput.indexOf(q.keywords[k].toLowerCase()) !== -1) hits++;
+    }
+    var isCorrect = hits >= 1;
+
+    answered++;
+    if (isCorrect) correct++;
+
+    card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+
+    var resultIcon = isCorrect ? '✅' : '❌';
+    var resultText = isCorrect ? '<strong>Gut gemacht!</strong> Wesentliche Aspekte erkannt.' :
+                                 '<strong>Noch nicht ganz.</strong> Überprüfe deine Antwort.';
+    fb.innerHTML = resultIcon + ' ' + resultText +
+      '<div class="model-answer"><strong>Musterlösung:</strong> ' + q.antwort + '</div>';
+
+    updateProgress();
+
+    if (answered === questions.length) {
+      setTimeout(showResult, 600);
+    }
+  }
+
+  function buildQuiz() {
+    answered = 0; correct = 0;
+    updateProgress();
+    var container = document.getElementById('quiz-cards');
+    container.innerHTML = '';
+    document.getElementById('result-panel').style.display = 'none';
+
+    for (var i = 0; i < questions.length; i++) {
+      (function (idx) {
+        var q    = questions[idx];
+        var card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.id = 'card-' + idx;
+
+        var nr = document.createElement('span');
+        nr.className = 'quiz-nr';
+        nr.textContent = 'Frage ' + q.nr;
+
+        var qText = document.createElement('p');
+        qText.className = 'quiz-question';
+        qText.textContent = q.frage;
+
+        var ta = document.createElement('textarea');
+        ta.className = 'answer-input';
+        ta.id = 'input-' + idx;
+        ta.placeholder = 'Deine Antwort hier eingeben …';
+        ta.rows = 3;
+
+        var btn = document.createElement('button');
+        btn.className = 'btn-check';
+        btn.id = 'btncheck-' + idx;
+        btn.textContent = 'Überprüfen';
+        btn.addEventListener('click', function () { checkAnswer(idx); });
+
+        var fb = document.createElement('div');
+        fb.className = 'feedback';
+        fb.id = 'feedback-' + idx;
+
+        card.appendChild(nr);
+        card.appendChild(qText);
+        card.appendChild(ta);
+        card.appendChild(document.createElement('br'));
+        card.appendChild(btn);
+        card.appendChild(fb);
+        container.appendChild(card);
+      })(i);
+    }
+  }
+
+  document.getElementById('btn-restart').addEventListener('click', function () {
+    buildQuiz();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // build quiz on load
+  buildQuiz();
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
